@@ -21,7 +21,7 @@ c, d = log("classifier"), log("detector")
 ep = [r["epoch"] for r in c]
 fig, ax = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
 ax[0].plot(ep, [r["train_eval_loss"] for r in c], color=BLUE, lw=2, label="ภาพที่ใช้เทรน")
-ax[0].plot(ep, [r["val_loss"] for r in c], color=ORANGE, lw=2, label="validation (คนใหม่)")
+ax[0].plot(ep, [r["val_loss"] for r in c], color=ORANGE, lw=2, label="validation (คนที่ไม่เคยเห็น)")
 ax[0].set(title="Loss ของตัวจำแนกท่า (ต่ำ = ดี)", xlabel="epoch", ylim=(0, None))
 ax[0].legend(frameon=False)
 ax[1].plot(ep, [r["val_f1"] for r in c], color=BLUE, lw=2)
@@ -39,7 +39,7 @@ ax.set(title="AP50 ของตัวหามือบน validation", xlabel="
 fig.savefig(ROOT / "docs" / "detector_training.png", dpi=130)
 
 rep = json.loads((ROOT / "runs" / "test_report.json").read_text())
-names = {"hagrid": "คนใหม่ ห้องจริง", "ambiguous": "ท่าก้ำกึ่ง คนใหม่", "roboflow": "ภาพจากแหล่งอื่น", "green_screen": "ฉากเขียว (ชุดเดิม)"}
+names = {"hagrid": "คนที่ไม่เคยเห็น ห้องจริง", "ambiguous": "ท่าที่กำกวม", "roboflow": "ภาพจากแหล่งอื่น", "green_screen": "ฉากเขียว (ชุดเดิม)"}
 fig, ax = plt.subplots(figsize=(8.5, 4.6), layout="constrained")
 for i, k in enumerate(names):
     for off, key, col, lab in ((-0.19, "new", BLUE, "โมเดลใหม่"), (0.19, "old", ORANGE, "CNN เดิม (Workshop 2)")):

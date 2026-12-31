@@ -94,7 +94,7 @@ function say(a,e,w,s,live){
 function show(r,live){
   $("ms").textContent=r.ms!=null?`ทายใน ${Math.round(r.ms)} ms`:"";
   box=r.hand?r.box.map((v,i)=>v/(i%2?r.height:r.width)):null;
-  if(!r.hand){avg=null;bars();return say("","👀","ยังไม่เห็นมือ","ยกมือให้อยู่ในภาพทั้งมือ",live)}
+  if(!r.hand){avg=null;bars();return say("","👀","ยังไม่เห็นมือ","ขยับให้กล้องเห็นครบทั้งมือ",live)}
   avg=live&&avg?avg.map((v,i)=>v*.6+r.probs[i]*.4):r.probs.slice();bars(avg);
   const i=avg.indexOf(Math.max(...avg)),k=KEYS[i],n=NAME[k],p=Math.round(avg[i]*100);
   if(!n)say("other","🤔","ท่าอื่น","ลองทำค้อน กระดาษ หรือกรรไกร",live);
@@ -132,7 +132,7 @@ async function start(){
   (function paint(){if(me!==run)return;draw(video,video.videoWidth,video.videoHeight,true);requestAnimationFrame(paint)})();
   while(me===run){
     try{const r=await ask(video,video.videoWidth,video.videoHeight);if(me===run)show(r,true)}
-    catch(e){if(me===run){box=null;bars();say("","⚠️","ต่อโปรแกรมไม่ได้","ดูว่าหน้าต่างของ start.bat ยังเปิดอยู่")}await new Promise(f=>setTimeout(f,1500))}
+    catch(e){if(me===run){box=null;bars();say("","⚠️","เชื่อมต่อโปรแกรมไม่ได้","เช็กว่าหน้าต่าง start.bat ยังเปิดอยู่ไหม")}await new Promise(f=>setTimeout(f,1500))}
     await new Promise(f=>setTimeout(f,60));
   }
 }
