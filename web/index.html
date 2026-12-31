@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ค้อน กระดาษ กรรไกร</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✌️</text></svg>">
+<style>
+/* The page itself is the answer: its colour changes with the gesture, readable from across the room. */
+:root{--ink:#1b2440;--page:#d9e4f2;--deep:#1b2440;
+  --rock:#ff8f66;--paper:#74c7f7;--scissors:#ffd447;--other:#cdd0de}
+body[data-a=rock]{--page:var(--rock)}
+body[data-a=paper]{--page:var(--paper)}
+body[data-a=scissors]{--page:var(--scissors)}
+body[data-a=other]{--page:var(--other)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--page);color:var(--ink);transition:background-color .35s;
+  font:18px/1.5 Kanit,Mitr,Prompt,"Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif}
+main{min-height:100dvh;max-width:1320px;margin:auto;padding:clamp(14px,2.4vw,32px);display:grid;
+  grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:clamp(20px,3.4vw,52px);align-items:center}
+.cam{display:grid;gap:14px}
+#stage{position:relative;background:var(--deep);border-radius:30px;overflow:hidden;display:grid;place-items:center;
+  height:min(74dvh,720px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#hello{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:20px;text-align:center;color:#fff}
+#hello p{margin:0;font-size:clamp(20px,2.3vw,28px);font-weight:600;line-height:1.35;text-wrap:balance}
+.trio{display:flex;gap:12px}
+.trio span{width:clamp(72px,9vw,116px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(36px,4.6vw,58px);line-height:1}
+.trio span:nth-child(1){background:var(--rock)}.trio span:nth-child(2){background:var(--paper)}.trio span:nth-child(3){background:var(--scissors)}
+button,.file{font:inherit;font-weight:600;border:0;border-radius:99px;padding:11px 24px;cursor:pointer;color:var(--ink);background:#fff}
+#start{font-size:21px;padding:14px 38px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row small{margin-left:auto;font-size:15px}
+button:hover,.file:hover{background:#eef2fa}
+button:focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+#start:focus-visible{outline-color:#fff}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#emoji{font-size:clamp(96px,13vw,180px);line-height:1.1}
+#emoji.pop{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.72) rotate(-8deg)}}
+#word{font-size:clamp(38px,5.2vw,72px);font-weight:700;line-height:1.25;text-wrap:balance}
+#sure{font-size:20px;min-height:1.5em}
+#bars{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+#bars li{display:grid;grid-template-columns:78px 1fr 48px;align-items:center;gap:12px}
+#bars i{height:14px;border-radius:9px;background:rgb(27 36 64/.16);overflow:hidden}
+#bars b{display:block;height:100%;width:100%;background:var(--ink);border-radius:9px;transform:translateX(-100%);transition:transform .18s linear}
+#bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:820px){
+  main{grid-template-columns:1fr;align-content:start;gap:16px}
+  #stage{height:48dvh;border-radius:24px}
+  .answer{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+  #emoji{font-size:84px}#word{font-size:36px}#sure{font-size:17px}
+  #bars{grid-column:1/-1;margin-top:12px}
+  .row small{margin:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){body,#bars b{transition:none}#emoji.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="cam">
+  <div id="stage"><canvas id="view" width="640" height="480"></canvas>
+    <div id="hello"><div class="trio" aria-hidden="true"><span>✊</span><span>✋</span><span>✌️</span></div>
+      <p>ยกมือให้กล้องดู<br>แล้วให้ AI ทายว่าออกอะไร</p><button id="start">เปิดกล้อง</button></div>
+  </div>
+  <div class="row"><button id="cam" hidden>ปิดกล้อง</button><label class="file">เลือกรูปภาพ<input type="file" id="file" accept="image/*"></label>
+    <small>ภาพไม่ถูกส่งออกจากเครื่องนี้ <span id="ms"></span></small></div>
+</section>
+<section class="answer">
+  <div id="emoji" aria-hidden="true">👋</div>
+  <div aria-live="polite"><div id="word">พร้อมแล้ว</div><div id="sure">ใช้ฉากหลังแบบไหนก็ได้</div></div>
+  <ul id="bars"></ul>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$("view"),cx=cv.getContext("2d");
+const NAME={rock:["✊","ค้อน"],paper:["✋","กระดาษ"],scissors:["✌️","กรรไกร"]},KEYS=["rock","paper","scissors","none"];
+$("bars").innerHTML=KEYS.slice(0,3).map(k=>`<li><span>${NAME[k][1]}</span><i><b></b></i><span>0%</span></li>`).join("");
+const video=document.createElement("video");video.muted=true;video.playsInline=true;
+const send=document.createElement("canvas"),still=matchMedia("(prefers-reduced-motion:reduce)");
+let stream=null,run=0,avg=null,box=null,shown=null,now="",wait="",since=0;
+function bars(p){[...$("bars").children].forEach((li,i)=>{const v=Math.round((p?p[i]:0)*100);
+  li.querySelector("b").style.transform=`translateX(${v-100}%)`;li.lastChild.textContent=v+"%"})}
+// live=true: a new answer must hold for a moment first, so the whole page never flashes
+function say(a,e,w,s,live){
+  if(a+w!==now){
+    if(live){if(wait!==a+w){wait=a+w;since=performance.now()}if(performance.now()-since<180)return}
+    now=a+w;document.body.dataset.a=a;$("emoji").textContent=e;$("word").textContent=w;
+    $("emoji").classList.remove("pop");void $("emoji").offsetWidth;$("emoji").classList.add("pop");
+  }
+  wait="";if($("sure").textContent!==s)$("sure").textContent=s;
+}
+function show(r,live){
+  $("ms").textContent=r.ms!=null?`ทายใน ${Math.round(r.ms)} ms`:"";
+  box=r.hand?r.box.map((v,i)=>v/(i%2?r.height:r.width)):null;
+  if(!r.hand){avg=null;bars();return say("","👀","ยังไม่เห็นมือ","ยกมือให้อยู่ในภาพทั้งมือ",live)}
+  avg=live&&avg?avg.map((v,i)=>v*.6+r.probs[i]*.4):r.probs.slice();bars(avg);
+  const i=avg.indexOf(Math.max(...avg)),k=KEYS[i],n=NAME[k],p=Math.round(avg[i]*100);
+  if(!n)say("other","🤔","ท่าอื่น","ลองทำค้อน กระดาษ หรือกรรไกร",live);
+  else if(p<60)say("other","🤔","ยังไม่แน่ใจ",`ใกล้เคียง${n[1]}ที่สุด`,live);
+  else say(k,n[0],n[1],`มั่นใจ ${p}%`,live);
+}
+function draw(src,w,h,mirror){
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  cx.save();if(mirror){cx.translate(w,0);cx.scale(-1,1)}
+  cx.drawImage(src,0,0,w,h);
+  shown=box&&shown&&!still.matches&&mirror?shown.map((v,i)=>v+(box[i]-v)*.3):box;   // frame glides after the hand
+  if(shown){
+    const m=Math.max(w,h),g=m*.012,x=shown[0]*w-g,y=shown[1]*h-g,a=shown[2]*w+2*g,b=shown[3]*h+2*g;
+    const c=getComputedStyle(document.documentElement).getPropertyValue("--"+document.body.dataset.a)||"#fff";
+    cx.beginPath();cx.roundRect(x,y,a,b,Math.min(a,b)*.2);
+    cx.strokeStyle="#1b2440";cx.lineWidth=m*.014;cx.stroke();
+    cx.strokeStyle=c;cx.lineWidth=m*.008;cx.stroke();
+  }
+  cx.restore();
+}
+async function ask(src,w,h){
+  const k=Math.min(1,640/Math.max(w,h));send.width=Math.round(w*k);send.height=Math.round(h*k);
+  send.getContext("2d").drawImage(src,0,0,send.width,send.height);
+  const blob=await new Promise(f=>send.toBlob(f,"image/jpeg",.9));
+  const r=await fetch("/api/predict",{method:"POST",body:blob}),j=await r.json();
+  if(!r.ok)throw Error(j.error);return j;
+}
+function stop(){run++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=box=avg=shown=null;$("cam").hidden=true;bars();$("ms").textContent=""}
+async function start(){
+  $("start").disabled=true;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}}})}
+  catch(e){return say("","📷","เปิดกล้องไม่ได้","กดไอคอนข้างที่อยู่เว็บเพื่ออนุญาตกล้อง แล้วลองใหม่")}
+  finally{$("start").disabled=false}
+  const me=++run;video.srcObject=stream;await video.play();$("hello").hidden=true;$("cam").hidden=false;$("cam").textContent="ปิดกล้อง";
+  (function paint(){if(me!==run)return;draw(video,video.videoWidth,video.videoHeight,true);requestAnimationFrame(paint)})();
+  while(me===run){
+    try{const r=await ask(video,video.videoWidth,video.videoHeight);if(me===run)show(r,true)}
+    catch(e){if(me===run){box=null;bars();say("","⚠️","ต่อโปรแกรมไม่ได้","ดูว่าหน้าต่างของ start.bat ยังเปิดอยู่")}await new Promise(f=>setTimeout(f,1500))}
+    await new Promise(f=>setTimeout(f,60));
+  }
+}
+$("start").onclick=start;
+$("cam").onclick=()=>{stop();$("hello").hidden=false;cx.clearRect(0,0,cv.width,cv.height);say("","👋","พร้อมแล้ว","ใช้ฉากหลังแบบไหนก็ได้");$("start").focus()};
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;stop();
+  try{const im=await createImageBitmap(f);$("hello").hidden=true;$("cam").hidden=false;$("cam").textContent="กลับหน้าแรก";const r=await ask(im,im.width,im.height);show(r,false);draw(im,im.width,im.height,false)}
+  catch(x){$("hello").hidden=false;$("cam").hidden=true;say("","⚠️","เปิดรูปไม่ได้","ลองเลือกไฟล์รูปอื่น")}
+};
+</script>
+</body>
+</html>

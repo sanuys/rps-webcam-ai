@@ -1,0 +1,9 @@
+torch
+torchvision
+numpy==2.5.5
+pillow
+matplotlib
+onnx
+onnxruntime
+onnxscript
+huggingface_hub
