@@ -51,7 +51,21 @@ py -3.14 -m venv .venv
 
 ## ที่มาของข้อมูล
 
-- **HaGRID** ตัวอย่าง 30k ภาพ 384p (`hagrid-sample-30k-384p`), CC BY-SA 4.0
-- **rock-paper-scissors-2**, Rock Paper Scissors dataset, Roboflow Universe (ผ่าน `Xuban/rock-paper-scissors-roboflow`), CC BY 4.0
+ภาพไม่ได้อยู่ใน repo นี้ โมเดลเทรนจากสองชุดนี้
 
-ถ้าจะเผยแพร่โปรเจกต์นี้ ต้องให้เครดิตทั้งสองชุดและตรวจเงื่อนไข share-alike ของ HaGRID ก่อน
+- **HaGRID - HAnd Gesture Recognition Image Dataset** โดย Alexander Kapitanov, Andrey Makhlyarchuk, Karina Kvanchiani
+  - ต้นทาง: https://github.com/hukenovs/hagrid
+  - ชุดย่อที่ใช้ (31,833 ภาพ ย่อเหลือ 384p) โดย cj-mills: https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p
+  - สัญญา: [ฉบับของ HaGRID เอง](https://github.com/hukenovs/hagrid/blob/master/license/en_us.pdf) ซึ่งดัดแปลงจาก CC BY-SA 4.0
+- **Rock Paper Scissors dataset** โดย rock-paper-scissors-2, Roboflow Universe
+  - ต้นทาง: https://universe.roboflow.com/rock-paper-scissors-2/rock-paper-scissors-bwev7
+  - ชุดที่จัดใหม่ที่ใช้ โดย Xuban: https://huggingface.co/datasets/Xuban/rock-paper-scissors-roboflow
+  - สัญญา: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+การเปลี่ยนแปลงในโปรเจกต์นี้: ตัดภาพเฉพาะมือ ย่อขนาด จัดกลุ่มท่าใหม่ และแบ่งชุดเทรน/ทดสอบใหม่
+เจ้าของชุดข้อมูลไม่ได้มีส่วนร่วมหรือรับรองโปรเจกต์นี้
+
+## สัญญาอนุญาต
+
+- **โค้ดและเอกสาร:** [MIT](LICENSE)
+- **ไฟล์โมเดลใน `models/`:** [CC BY-SA 4.0](models/LICENSE) ([สรุปย่อ](https://creativecommons.org/licenses/by-sa/4.0/)) ใช้และดัดแปลงต่อได้ โดยให้เครดิตโปรเจกต์นี้กับชุดข้อมูลข้างบน และเผยแพร่ฉบับดัดแปลงด้วยสัญญาเดียวกัน
