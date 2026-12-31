@@ -39,16 +39,16 @@ ax.set(title="AP50 ของตัวหามือบน validation", xlabel="
 fig.savefig(ROOT / "docs" / "detector_training.png", dpi=130)
 
 rep = json.loads((ROOT / "runs" / "test_report.json").read_text())
-names = {"hagrid": "คนที่ไม่เคยเห็น ห้องจริง", "ambiguous": "ท่าที่กำกวม", "roboflow": "ภาพจากแหล่งอื่น", "green_screen": "ฉากเขียว (ชุดเดิม)"}
-fig, ax = plt.subplots(figsize=(8.5, 4.6), layout="constrained")
+names = {"hagrid": "คนที่ไม่เคยเห็น ห้องจริง", "ambiguous": "ท่าที่กำกวม", "roboflow": "ภาพจากแหล่งอื่น",
+         "green_screen": "ภาพฉากเขียว", "other_gestures": "ท่าอื่น (ต้องตอบว่าไม่ใช่)"}
+names = {k: n for k, n in names.items() if k in rep}
+fig, ax = plt.subplots(figsize=(8.5, 4), layout="constrained")
 for i, k in enumerate(names):
-    for off, key, col, lab in ((-0.19, "new", BLUE, "โมเดลใหม่"), (0.19, "old", ORANGE, "CNN เดิม (Workshop 2)")):
-        v = rep[k][key + "_acc"] * 100
-        ax.barh(i + off, v, 0.34, color=col, label=lab if i == 0 else None)
-        ax.text(v + 1, i + off, f"{v:.1f}%", va="center")
-ax.set_yticks(range(4), [f"{n}\n{rep[k]['n']:,} ภาพ" for k, n in names.items()])
-ax.set(title="ทายถูกกี่เปอร์เซ็นต์ บนภาพชุดเดียวกัน", xlim=(0, 110))
+    v = rep[k]["acc"] * 100
+    ax.barh(i, v, 0.5, color=BLUE)
+    ax.text(v + 1, i, f"{v:.1f}%", va="center")
+ax.set_yticks(range(len(names)), [f"{n}\n{rep[k]['n']:,} ภาพ" for k, n in names.items()])
+ax.set(title="ทายถูกกี่เปอร์เซ็นต์ ในแต่ละชุดทดสอบ", xlim=(0, 110))
 ax.invert_yaxis()
 ax.grid(axis="y", visible=False)
-fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncols=2, frameon=False)
-fig.savefig(ROOT / "docs" / "test_comparison.png", dpi=130)
+fig.savefig(ROOT / "docs" / "test_results.png", dpi=130)
