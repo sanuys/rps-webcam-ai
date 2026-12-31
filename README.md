@@ -5,7 +5,14 @@
 
 ## วิธีใช้
 
-ดับเบิลคลิก `start.bat` แล้วกด "เปิดกล้อง" (หรือรัน `.venv\Scripts\python.exe src\server.py` แล้วเปิด http://127.0.0.1:8770)
+**ครั้งแรก** ติดตั้งก่อน (ต้องมี Python 3.14 บน Windows) เปิด terminal ในโฟลเดอร์นี้แล้วรัน
+
+```
+py -3.14 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**ติดตั้งแล้ว** ดับเบิลคลิก `start.bat` แล้วกด "เปิดกล้อง" (หรือรัน `.venv\Scripts\python.exe src\server.py` แล้วเปิด http://127.0.0.1:8770)
 
 ## ผลทดสอบ
 
